@@ -12,13 +12,21 @@ import { initializeApp } from "firebase/app";
 import { getFirestore, collection, addDoc, getDocs } from "firebase/firestore";
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyCF8ZYl4l-VAuyZKx7pmxIixN8no6gYz_Q",
-  authDomain: "innlogging-f887d.firebaseapp.com",
-  projectId: "innlogging-f887d",
-  storageBucket: "innlogging-f887d.firebasestorage.app",
-  messagingSenderId: "564444532257",
-  appId: "1:564444532257:web:a0434e221d343348245d60"
+
+  apiKey: "AIzaSyCKmZ8BT0-COwreQxOeC3SPKioXjoLgFcM",
+
+  authDomain: "innlogging-644e4.firebaseapp.com",
+
+  projectId: "innlogging-644e4",
+
+  storageBucket: "innlogging-644e4.firebasestorage.app",
+
+  messagingSenderId: "1048241710827",
+
+  appId: "1:1048241710827:web:32895c32594d9fc57fc0ae"
+
 };
+  
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
@@ -114,4 +122,3 @@ async function addToDb() {
 
 }
 
-vdgdfd.gdfefef
