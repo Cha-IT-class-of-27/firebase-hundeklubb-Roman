@@ -2,123 +2,188 @@
 
 import './style.css'
 
-
-
-/** FIREBASE CONFIG */
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-import { getFirestore, collection, addDoc, getDocs } from "firebase/firestore";
-// Your web app's Firebase configuration
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "firebase/auth";
+
+import { 
+  getFirestore, 
+  doc,
+  setDoc 
+} from "firebase/firestore";
+
+/* === FIREBASE CONFIG === */
+
 const firebaseConfig = {
-
   apiKey: "AIzaSyCKmZ8BT0-COwreQxOeC3SPKioXjoLgFcM",
-
   authDomain: "innlogging-644e4.firebaseapp.com",
-
   projectId: "innlogging-644e4",
-
   storageBucket: "innlogging-644e4.firebasestorage.app",
-
   messagingSenderId: "1048241710827",
-
   appId: "1:1048241710827:web:32895c32594d9fc57fc0ae"
-
 };
-  
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-// Initialize Cloud Firestore and get a reference to the service
+const auth = getAuth(app);
 const db = getFirestore(app);
 
+
 /* === UI === */
-/* == UI - DOM-ELEMENTER == */
-const loggedOutView = document.querySelector<HTMLDivElement>("#logged-out-view")
-const loggedInView = document.querySelector<HTMLDivElement>("#logged-in-view")
 
-const emailInput = document.querySelector<HTMLInputElement>("#email-input")
-const passwordInput = document.querySelector<HTMLInputElement>("#password-input")
-const signInBtn = document.querySelector<HTMLButtonElement>("#sign-in-btn")
-const registerBtn = document.querySelector<HTMLButtonElement>("#register-btn")
+// DOM-elementer
+const loggedOutView = document.querySelector<HTMLDivElement>("#logged-out-view");
+const loggedInView = document.querySelector<HTMLDivElement>("#logged-in-view");
 
-/* == UI - HENDELSESLYTTERE == */
-signInBtn?.addEventListener("click", authSignInWithEmail)
-registerBtn?.addEventListener("click", authRegisterWithEmail)
+const emailInput = document.querySelector<HTMLInputElement>("#email-input");
+const passwordInput = document.querySelector<HTMLInputElement>("#password-input");
+
+const signInBtn = document.querySelector<HTMLButtonElement>("#sign-in-btn");
+const registerBtn = document.querySelector<HTMLButtonElement>("#register-btn");
+const logOutBtn = document.querySelector<HTMLButtonElement>("#log-out-btn");
+
+const errorMessage = document.querySelector<HTMLParagraphElement>("#error-message");
+const userEmail = document.querySelector<HTMLParagraphElement>("#user-email");
+
+const firstNameInput = document.querySelector<HTMLInputElement>("#first-name-input");
+const lastNameInput = document.querySelector<HTMLInputElement>("#last-name-input");
+
+// Hendelseslyttere
+signInBtn?.addEventListener("click", authSignInWithEmail);
+registerBtn?.addEventListener("click", authRegisterWithEmail);
+logOutBtn?.addEventListener("click", authLogOut);
 
 
+/* === HOVEDPROGRAM === */
 
-/* === HOVEDPROGRAM / KJØREKODE === */
-showLoggedOutView()
+// Sjekker om brukeren er logget inn
+onAuthStateChanged(auth, (user) => {
+
+  if (user) {
+    showLoggedInView();
+
+    if (userEmail) {
+      userEmail.innerText = "Du er logget inn som: " + user.email;
+    }
+
+  } else {
+    showLoggedOutView();
+  }
+
+});
 
 
+/* === AUTENTISERINGSFUNKSJONER === */
 
-/* === FUNKSJONER === */
+// Registrerer en ny bruker
+async function authRegisterWithEmail() {
 
-/* == AUTENTISERINGSFUNKSJONER == */
-function authSignInWithEmail() {
-  console.log("Signed in with email!")
+  const email = emailInput?.value.trim();
+  const password = passwordInput?.value;
+  const firstName = firstNameInput?.value.trim();
+  const lastName = lastNameInput?.value.trim();
+
+  if (!email || !password || !firstName || !lastName) {
+    if (errorMessage) {
+      errorMessage.innerText = "Fyll inn alle feltene.";
+    }
+    return;
+  }
+
+  try {
+
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+
+    const user = userCredential.user;
+
+    await setDoc(doc(db, "users", user.uid), {
+      firstName: firstName,
+      lastName: lastName,
+      email: email
+    });
+
+    if (errorMessage) {
+      errorMessage.innerText = "";
+    }
+
+  } catch (error) {
+
+    if (error instanceof Error && errorMessage) {
+      errorMessage.innerText = error.message;
+    }
+
+  }
+
 }
 
-function authRegisterWithEmail() {
-  console.log("Registered with email!")
+
+// Logger inn en bruker
+async function authSignInWithEmail() {
+
+  const email = emailInput?.value.trim();
+  const password = passwordInput?.value;
+
+  if (!email || !password) {
+    if (errorMessage) {
+      errorMessage.innerText = "Fyll inn e-post og passord.";
+    }
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+
+    if (errorMessage) {
+      errorMessage.innerText = "";
+    }
+
+  } catch (error) {
+    if (error instanceof Error && errorMessage) {
+      errorMessage.innerText = error.message;
+    }
+  }
+
 }
 
 
-/* == UI-FUNKSJONER == */
-function showLoggedOutView(){
-  if(loggedOutView) {
-    loggedOutView.style.display = "flex"
-  }
-  if(loggedInView) {
-    loggedInView.style.display = "none"
-  }
-}
+// Logger ut brukeren
+async function authLogOut() {
 
-
-function showLoggedInView(){
-  if(loggedOutView) {
-    loggedOutView.style.display = "none"
-  }
-  if(loggedInView) {
-    loggedInView.style.display = "flex"
-  }
-}
-
-
-// await addDoc(collection(db, "users"), {
-//   firstName: "Iril",
-//   lastName: "Straumbotn",
-//   noOfDogs: 0
-// })
-
-const firstNameInp = document.querySelector<HTMLInputElement>("#first-name-inp")
-const lastNameInp = document.querySelector<HTMLInputElement>("#last-name-inp")
-const noOfDogsInp = document.querySelector<HTMLInputElement>("#no-of-dogs-inp")
-const addToDbBtn = document.querySelector<HTMLButtonElement>("#add-to-db-btn")
-const userList = document.querySelector<HTMLDivElement>("#user-list")
-userList.innerHTML = ""
-addToDbBtn?.addEventListener("click", addToDb)
-
-const snapshot = await getDocs(collection(db, "users"));
-
-snapshot.forEach(
-  (doc) => {
-    userList.innerHTML += `<li>${doc.data().firstName} ${doc.data().lastName} har ${doc.data().noOfDogs} hunder.</li>`
-  }
-)
-
-async function addToDb() {
-  const firstName: string = firstNameInp.value
-  const lastName: string = lastNameInp.value
-  const noOfDogs: number = Number(noOfDogsInp.value)
-
-  await addDoc(collection(db, "users"), {
-    firstName: firstName,
-    lastName: lastName,
-    noOfDogs: noOfDogs
-  })
+  await signOut(auth);
 
 }
 
+
+/* === UI-FUNKSJONER === */
+
+// Viser innloggingssiden
+function showLoggedOutView() {
+
+  if (loggedOutView) {
+    loggedOutView.style.display = "block";
+  }
+
+  if (loggedInView) {
+    loggedInView.style.display = "none";
+  }
+
+}
+
+
+// Viser siden for innloggede brukere
+function showLoggedInView() {
+
+  if (loggedOutView) {
+    loggedOutView.style.display = "none";
+  }
+
+  if (loggedInView) {
+    loggedInView.style.display = "block";
+  }
+
+}
