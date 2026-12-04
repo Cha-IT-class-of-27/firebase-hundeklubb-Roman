@@ -1,34 +1,76 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Firebase authentication</title>
-  </head>
-  <body>
-    <section id="logged-out-view">
-      <div class="login-form">
-        <label for="email-input">E-post:</label><br>
-        <input type="email" id="email-input" name="email-input">
-        <br>
+<html lang="no">
 
-        <label for="password-input">Passord:</label><br>
-        <input type="password" name="password-input" id="password-input">
-        <br>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hundeklubb</title>
+</head>
 
-        <button id="sign-in-btn">Logg inn</button> <button id="register-btn">Registrer deg</button>
+<body>
 
-      </div>
+  <section id="logged-out-view">
+    <h1>Velkommen til Hundeklubb!</h1>
+
+    <label for="first-name-input">Fornavn:</label>
+    <br>
+    <input type="text" id="first-name-input">
+    <br><br>
+
+    <label for="last-name-input">Etternavn:</label>
+    <br>
+    <input type="text" id="last-name-input">
+    <br><br>
+
+    <label for="email-input">E-post:</label>
+    <br>
+    <input type="email" id="email-input">
+    <br><br>
+
+    <label for="password-input">Passord:</label>
+    <br>
+    <input type="password" id="password-input">
+    <br><br>
+
+    <button id="sign-in-btn">Logg inn</button>
+    <button id="register-btn">Registrer deg</button>
+
+    <p id="error-message"></p>
+  </section>
 
 
-    </section>
+  <section id="logged-in-view">
+    <h1>Du er logget inn!</h1>
 
-    <section id="logged-in-view">
-      <h1>Du er logget inn!</h1>
+    <p id="user-email"></p>
 
+    <button id="log-out-btn">Logg ut</button>
+    <h2>Mine hunder</h2>
 
-    </section>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+    <label for="dog-name-input">Hundens navn:</label>
+    <br>
+    <input type="text" id="dog-name-input">
+    <br><br>
+
+    <label for="dog-age-input">Hundens alder:</label>
+    <br>
+    <input type="number" id="dog-age-input">
+    <br><br>
+
+    <label for="dog-breed-input">Hundens rase:</label>
+    <br>
+    <input type="text" id="dog-breed-input">
+    <br><br>
+
+    <button id="add-dog-btn">Legg til hund</button>
+
+    <h3>Mine hunder:</h3>
+    <ul id="dog-list"></ul>
+
+    <p id="dog-message"></p>
+  </section>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
 </html>

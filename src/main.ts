@@ -12,10 +12,13 @@ import {
   onAuthStateChanged
 } from "firebase/auth";
 
-import { 
-  getFirestore, 
+import {
+  getFirestore,
   doc,
-  setDoc 
+  setDoc,
+  collection,
+  addDoc,
+  getDocs
 } from "firebase/firestore";
 
 /* === FIREBASE CONFIG === */
@@ -53,11 +56,19 @@ const userEmail = document.querySelector<HTMLParagraphElement>("#user-email");
 const firstNameInput = document.querySelector<HTMLInputElement>("#first-name-input");
 const lastNameInput = document.querySelector<HTMLInputElement>("#last-name-input");
 
+const dogNameInput = document.querySelector<HTMLInputElement>("#dog-name-input");
+const dogAgeInput = document.querySelector<HTMLInputElement>("#dog-age-input");
+const dogBreedInput = document.querySelector<HTMLInputElement>("#dog-breed-input");
+
+const addDogBtn = document.querySelector<HTMLButtonElement>("#add-dog-btn");
+const dogList = document.querySelector<HTMLUListElement>("#dog-list");
+const dogMessage = document.querySelector<HTMLParagraphElement>("#dog-message");
+
 // Hendelseslyttere
 signInBtn?.addEventListener("click", authSignInWithEmail);
 registerBtn?.addEventListener("click", authRegisterWithEmail);
 logOutBtn?.addEventListener("click", authLogOut);
-
+addDogBtn?.addEventListener("click", addDog);
 
 /* === HOVEDPROGRAM === */
 
@@ -65,16 +76,21 @@ logOutBtn?.addEventListener("click", authLogOut);
 onAuthStateChanged(auth, (user) => {
 
   if (user) {
-    showLoggedInView();
+  showLoggedInView();
 
-    if (userEmail) {
-      userEmail.innerText = "Du er logget inn som: " + user.email;
-    }
-
-  } else {
-    showLoggedOutView();
+  if (userEmail) {
+    userEmail.innerText = "Du er logget inn som: " + user.email;
   }
 
+  loadDogs();
+
+} else {
+  showLoggedOutView();
+
+  if (dogList) {
+    dogList.innerHTML = "";
+  }
+}
 });
 
 
@@ -185,5 +201,85 @@ function showLoggedInView() {
   if (loggedInView) {
     loggedInView.style.display = "block";
   }
+
+}
+
+
+// Legger til en ny hund
+async function addDog() {
+
+  const name = dogNameInput?.value.trim();
+  const age = Number(dogAgeInput?.value);
+  const breed = dogBreedInput?.value.trim();
+
+  const user = auth.currentUser;
+
+  if (!user) {
+    return;
+  }
+
+  if (!name || !breed || !dogAgeInput?.value || age < 0) {
+    if (dogMessage) {
+      dogMessage.innerText = "Fyll inn alle feltene riktig.";
+    }
+    return;
+  }
+
+  try {
+
+    await addDoc(collection(db, "users", user.uid, "dogs"), {
+      name: name,
+      age: age,
+      breed: breed
+    });
+
+    if (dogMessage) {
+      dogMessage.innerText = "Hunden er lagt til!";
+    }
+
+    if (dogNameInput) dogNameInput.value = "";
+    if (dogAgeInput) dogAgeInput.value = "";
+    if (dogBreedInput) dogBreedInput.value = "";
+
+    loadDogs();
+
+  } catch (error) {
+
+    if (dogMessage) {
+      dogMessage.innerText = "Kunne ikke legge til hunden.";
+    }
+
+    console.log(error);
+
+  }
+
+}
+
+// Viser hundene til brukeren
+async function loadDogs() {
+
+  const user = auth.currentUser;
+
+  if (!user || !dogList) {
+    return;
+  }
+
+  dogList.innerHTML = "";
+
+  const snapshot = await getDocs(
+    collection(db, "users", user.uid, "dogs")
+  );
+
+  snapshot.forEach((document) => {
+
+    const dog = document.data();
+
+    const listItem = document.createElement("li");
+
+    listItem.innerText = dog.name + " - " + dog.age + " år - " + dog.breed;
+
+    dogList.appendChild(listItem);
+
+  });
 
 }
