@@ -18,7 +18,9 @@ import {
   setDoc,
   collection,
   addDoc,
-  getDocs
+  getDocs,
+  updateDoc,
+  deleteDoc
 } from "firebase/firestore";
 
 /* === FIREBASE CONFIG === */
@@ -256,6 +258,7 @@ async function addDog() {
 }
 
 // Viser hundene til brukeren
+
 async function loadDogs() {
 
   const user = auth.currentUser;
@@ -266,20 +269,98 @@ async function loadDogs() {
 
   dogList.innerHTML = "";
 
-  const snapshot = await getDocs(
-    collection(db, "users", user.uid, "dogs")
-  );
+  try {
 
-  snapshot.forEach((document) => {
+    const snapshot = await getDocs(
+      collection(db, "users", user.uid, "dogs")
+    );
 
-    const dog = document.data();
+    console.log("Number of dogs:", snapshot.size);
 
-    const listItem = document.createElement("li");
+    snapshot.forEach((dogDocument) => {
 
-    listItem.innerText = dog.name + " - " + dog.age + " år - " + dog.breed;
+      const dog = dogDocument.data();
 
-    dogList.appendChild(listItem);
+      const listItem = document.createElement("li");
 
-  });
+      listItem.innerText = dog.name + " - " + dog.age + " år - " + dog.breed;
+
+      const editButton = document.createElement("button");
+      editButton.innerText = "Rediger";
+
+      editButton.addEventListener("click", function() {
+        editDog(dogDocument.id, dog.name, dog.age, dog.breed);
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.innerText = "Slett";
+
+      deleteButton.addEventListener("click", function() {
+        deleteDog(dogDocument.id);
+      });
+
+      listItem.appendChild(editButton);
+      listItem.appendChild(deleteButton);
+
+      dogList.appendChild(listItem);
+
+    });
+
+  } catch (error) {
+    console.log("Error loading dogs:", error);
+  }
 
 }
+
+
+// Redigerer informasjon om en hund
+  async function editDog(dogId: string, oldName: string, oldAge: number, oldBreed: string) {
+
+    const user = auth.currentUser;
+
+    if (!user) {
+      return;
+    }
+
+    const newName = prompt("Skriv inn nytt navn:", oldName);
+    const newAge = prompt("Skriv inn ny alder:", String(oldAge));
+    const newBreed = prompt("Skriv inn ny rase:", oldBreed);
+
+    if (!newName || !newAge || !newBreed || Number(newAge) < 0) {
+      return;
+    }
+
+    const dogRef = doc(db, "users", user.uid, "dogs", dogId);
+
+    await updateDoc(dogRef, {
+      name: newName,
+      age: Number(newAge),
+      breed: newBreed
+    });
+
+    loadDogs();
+
+  }
+  
+// Sletter en hund
+  async function deleteDog(dogId: string) {
+
+    const user = auth.currentUser;
+
+    if (!user) {
+      return;
+    }
+
+    const answer = confirm("Er du sikker på at du vil slette denne hunden?");
+
+    if (answer) {
+
+      const dogRef = doc(db, "users", user.uid, "dogs", dogId);
+
+      await deleteDoc(dogRef);
+
+      loadDogs();
+
+    }
+
+  }
