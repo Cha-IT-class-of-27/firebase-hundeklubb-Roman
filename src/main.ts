@@ -18,7 +18,7 @@ import {
   setDoc,
   collection,
   addDoc,
-  getDocs,
+  onSnapshot,
   updateDoc,
   deleteDoc
 } from "firebase/firestore";
@@ -74,6 +74,9 @@ const dogMessage = document.querySelector<HTMLParagraphElement>("#dog-message");
 const EDIT_ICON = `<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
 const DELETE_ICON = `<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>`;
 
+// Brukes for å stoppe sanntidslytteren (f.eks. ved utlogging)
+let stopListening = function() {};
+
 // Hendelseslyttere
 signInBtn?.addEventListener("click", authSignInWithEmail);
 registerBtn?.addEventListener("click", authRegisterWithEmail);
@@ -98,6 +101,7 @@ onAuthStateChanged(auth, (user) => {
 
   } else {
     showLoggedOutView();
+    stopListening();
 
     if (dogList) {
       dogList.innerHTML = "";
@@ -242,7 +246,7 @@ async function addDog() {
     return;
   }
 
-  if (!name || !breed || !dogAgeInput?.value || age < 0) {
+  if (!name || !breed || !dogAgeInput?.value || age < 0 || age > 40) {
     if (dogMessage) {
       dogMessage.innerText = "Fyll inn alle feltene riktig.";
       dogMessage.className = "message error";
@@ -267,8 +271,6 @@ async function addDog() {
     if (dogAgeInput) dogAgeInput.value = "";
     if (dogBreedInput) dogBreedInput.value = "";
 
-    loadDogs();
-
   } catch (error) {
 
     if (dogMessage) {
@@ -276,15 +278,15 @@ async function addDog() {
       dogMessage.className = "message error";
     }
 
-    console.log(error);
+    console.error("Error adding dog:", error);
 
   }
 
 }
 
 
-// Viser hundene til brukeren
-async function loadDogs() {
+// Viser hundene til brukeren (oppdateres automatisk i sanntid)
+function loadDogs() {
 
   const user = auth.currentUser;
 
@@ -292,92 +294,96 @@ async function loadDogs() {
     return;
   }
 
-  dogList.innerHTML = "";
+  // Stopp gammel lytter, slik at vi ikke får to på samme tid
+  stopListening();
 
-  try {
+  // onSnapshot kjører hver gang hundene i databasen endres
+  stopListening = onSnapshot(
+    collection(db, "users", user.uid, "dogs"),
+    (snapshot) => {
 
-    const snapshot = await getDocs(
-      collection(db, "users", user.uid, "dogs")
-    );
+      dogList.innerHTML = "";
 
-    // Hvis brukeren ikke har noen hunder ennå
-    if (snapshot.empty) {
-      const emptyItem = document.createElement("li");
-      emptyItem.className = "empty-state";
-      emptyItem.innerText = "Ingen hunder ennå. Legg til den første ovenfor.";
-      dogList.appendChild(emptyItem);
-      return;
+      // Hvis brukeren ikke har noen hunder ennå
+      if (snapshot.empty) {
+        const emptyItem = document.createElement("li");
+        emptyItem.className = "empty-state";
+        emptyItem.innerText = "Ingen hunder ennå. Legg til den første ovenfor.";
+        dogList.appendChild(emptyItem);
+        return;
+      }
+
+      snapshot.forEach((dogDocument) => {
+
+        const dog = dogDocument.data();
+
+        // Kortet
+        const listItem = document.createElement("li");
+        listItem.className = "dog-card";
+
+        // Ikon
+        const icon = document.createElement("div");
+        icon.className = "dog-icon";
+        icon.innerText = "🐾";
+
+        // Navn og rase
+        const info = document.createElement("div");
+        info.className = "dog-info";
+
+        const nameText = document.createElement("span");
+        nameText.className = "dog-name";
+        nameText.innerText = dog.name;
+
+        const breedText = document.createElement("span");
+        breedText.className = "dog-breed";
+        breedText.innerText = dog.breed;
+
+        info.appendChild(nameText);
+        info.appendChild(breedText);
+
+        // Alder
+        const ageText = document.createElement("span");
+        ageText.className = "dog-age";
+        ageText.innerText = dog.age + " år";
+
+        // Knapper
+        const actions = document.createElement("div");
+        actions.className = "dog-actions";
+
+        const editButton = document.createElement("button");
+        editButton.className = "icon-btn";
+        editButton.innerHTML = EDIT_ICON;
+
+        editButton.addEventListener("click", function() {
+          editDog(dogDocument.id, dog.name, dog.age, dog.breed);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "icon-btn danger";
+        deleteButton.innerHTML = DELETE_ICON;
+
+        deleteButton.addEventListener("click", function() {
+          deleteDog(dogDocument.id);
+        });
+
+        actions.appendChild(editButton);
+        actions.appendChild(deleteButton);
+
+        // Legg alt inn i kortet
+        listItem.appendChild(icon);
+        listItem.appendChild(info);
+        listItem.appendChild(ageText);
+        listItem.appendChild(actions);
+
+        dogList.appendChild(listItem);
+
+      });
+
+    },
+    (error) => {
+      console.error("Error loading dogs:", error);
     }
-
-    snapshot.forEach((dogDocument) => {
-
-      const dog = dogDocument.data();
-
-      // Kortet
-      const listItem = document.createElement("li");
-      listItem.className = "dog-card";
-
-      // Ikon
-      const icon = document.createElement("div");
-      icon.className = "dog-icon";
-      icon.innerText = "🐾";
-
-      // Navn og rase
-      const info = document.createElement("div");
-      info.className = "dog-info";
-
-      const nameText = document.createElement("span");
-      nameText.className = "dog-name";
-      nameText.innerText = dog.name;
-
-      const breedText = document.createElement("span");
-      breedText.className = "dog-breed";
-      breedText.innerText = dog.breed;
-
-      info.appendChild(nameText);
-      info.appendChild(breedText);
-
-      // Alder
-      const ageText = document.createElement("span");
-      ageText.className = "dog-age";
-      ageText.innerText = dog.age + " år";
-
-      // Knapper
-      const actions = document.createElement("div");
-      actions.className = "dog-actions";
-
-      const editButton = document.createElement("button");
-      editButton.className = "icon-btn";
-      editButton.innerHTML = EDIT_ICON;
-
-      editButton.addEventListener("click", function() {
-        editDog(dogDocument.id, dog.name, dog.age, dog.breed);
-      });
-
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "icon-btn danger";
-      deleteButton.innerHTML = DELETE_ICON;
-
-      deleteButton.addEventListener("click", function() {
-        deleteDog(dogDocument.id);
-      });
-
-      actions.appendChild(editButton);
-      actions.appendChild(deleteButton);
-
-      // Legg alt inn i kortet
-      listItem.appendChild(icon);
-      listItem.appendChild(info);
-      listItem.appendChild(ageText);
-      listItem.appendChild(actions);
-
-      dogList.appendChild(listItem);
-
-    });
-
-  } catch (error) {
-    console.log("Error loading dogs:", error);
-  }
+  );
 
 }
 
@@ -391,25 +397,33 @@ async function editDog(dogId: string, oldName: string, oldAge: number, oldBreed:
     return;
   }
 
-  const newName = prompt("Skriv inn nytt navn:", oldName);
+  const newName = prompt("Skriv inn nytt navn:", oldName)?.trim();
   const newAge = prompt("Skriv inn ny alder:", String(oldAge));
-  const newBreed = prompt("Skriv inn ny rase:", oldBreed);
+  const newBreed = prompt("Skriv inn ny rase:", oldBreed)?.trim();
 
-  if (!newName || !newAge || !newBreed || Number(newAge) < 0) {
+  if (!newName || !newAge || !newBreed || Number(newAge) < 0 || Number(newAge) > 40) {
     return;
   }
 
-  const dogRef = doc(db, "users", user.uid, "dogs", dogId);
+  try {
 
-  await updateDoc(dogRef, {
-    name: newName,
-    age: Number(newAge),
-    breed: newBreed
-  });
+    const dogRef = doc(db, "users", user.uid, "dogs", dogId);
 
-  loadDogs();
+    await updateDoc(dogRef, {
+      name: newName,
+      age: Number(newAge),
+      breed: newBreed
+    });
+
+  } catch (error) {
+
+    alert("Kunne ikke oppdatere hunden.");
+    console.error("Error updating dog:", error);
+
+  }
 
 }
+
 
 // Sletter en hund
 async function deleteDog(dogId: string) {
@@ -422,13 +436,20 @@ async function deleteDog(dogId: string) {
 
   const answer = confirm("Er du sikker på at du vil slette denne hunden?");
 
-  if (answer) {
+  if (!answer) {
+    return;
+  }
+
+  try {
 
     const dogRef = doc(db, "users", user.uid, "dogs", dogId);
 
     await deleteDoc(dogRef);
 
-    loadDogs();
+  } catch (error) {
+
+    alert("Kunne ikke slette hunden.");
+    console.error("Error deleting dog:", error);
 
   }
 
