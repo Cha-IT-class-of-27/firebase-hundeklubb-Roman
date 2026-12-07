@@ -5,72 +5,140 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hundeklubb</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-  <section id="logged-out-view">
-    <h1>Velkommen til Hundeklubb!</h1>
+  <header class="header">
+    <div class="header-content">
+      <a href="#" class="logo">hundeklubb<span>.</span></a>
+    </div>
+  </header>
 
-    <label for="first-name-input">Fornavn:</label>
-    <br>
-    <input type="text" id="first-name-input">
-    <br><br>
+  <main>
 
-    <label for="last-name-input">Etternavn:</label>
-    <br>
-    <input type="text" id="last-name-input">
-    <br><br>
+    <!-- Innlogging / registrering -->
+    <section id="logged-out-view" class="auth-section">
 
-    <label for="email-input">E-post:</label>
-    <br>
-    <input type="email" id="email-input">
-    <br><br>
+      <div class="form-card" id="auth-card" data-mode="login">
 
-    <label for="password-input">Passord:</label>
-    <br>
-    <input type="password" id="password-input">
-    <br><br>
+        <h2 class="login-only">Hei!</h2>
+        <h2 class="register-only">Velkommen</h2>
 
-    <button id="sign-in-btn">Logg inn</button>
-    <button id="register-btn">Registrer deg</button>
+        <p class="form-lead login-only">Logg inn for å se hundene dine.</p>
+        <p class="form-lead register-only">Opprett en konto for å registrere hundene dine.</p>
 
-    <p id="error-message"></p>
-  </section>
+        <div class="fields">
+
+          <div class="field register-only">
+            <label for="first-name-input" class="sr-only">Fornavn</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+            <input type="text" id="first-name-input" placeholder="Fornavn" autocomplete="given-name">
+          </div>
+
+          <div class="field register-only">
+            <label for="last-name-input" class="sr-only">Etternavn</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+            <input type="text" id="last-name-input" placeholder="Etternavn" autocomplete="family-name">
+          </div>
+
+          <div class="field">
+            <label for="email-input" class="sr-only">E-post</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 8 9 6 9-6"/></svg>
+            <input type="email" id="email-input" placeholder="E-postadresse" autocomplete="email">
+          </div>
+
+          <div class="field">
+            <label for="password-input" class="sr-only">Passord</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <input type="password" id="password-input" placeholder="Passord" autocomplete="current-password">
+          </div>
+
+        </div>
+
+        <button id="sign-in-btn" class="login-only">Logg inn</button>
+        <button id="register-btn" class="register-only">Opprett konto</button>
+
+        <p id="error-message" class="message error"></p>
+
+        <p class="switch-text login-only">
+          Ny her?
+          <button type="button" id="show-register" class="link-button">Opprett konto</button>
+        </p>
+        <p class="switch-text register-only">
+          Har du allerede konto?
+          <button type="button" id="show-login" class="link-button">Logg inn</button>
+        </p>
+
+      </div>
+
+    </section>
 
 
-  <section id="logged-in-view">
-    <h1>Du er logget inn!</h1>
+    <!-- Brukerens konto -->
+    <section id="logged-in-view" class="dashboard">
 
-    <p id="user-email"></p>
+      <div class="welcome-section">
+        <div>
+          <h1>Mine hunder</h1>
+          <p id="user-email"></p>
+        </div>
 
-    <button id="log-out-btn">Logg ut</button>
-    <h2>Mine hunder</h2>
+        <button id="log-out-btn" class="secondary-button">
+          Logg ut
+        </button>
+      </div>
 
-    <label for="dog-name-input">Hundens navn:</label>
-    <br>
-    <input type="text" id="dog-name-input">
-    <br><br>
 
-    <label for="dog-age-input">Hundens alder:</label>
-    <br>
-    <input type="number" id="dog-age-input">
-    <br><br>
+      <!-- Legg til hund -->
+      <div class="dashboard-card">
 
-    <label for="dog-breed-input">Hundens rase:</label>
-    <br>
-    <input type="text" id="dog-breed-input">
-    <br><br>
+        <h2>Legg til hund</h2>
 
-    <button id="add-dog-btn">Legg til hund</button>
+        <div class="fields">
 
-    <h3>Mine hunder:</h3>
-    <ul id="dog-list"></ul>
+          <div class="field">
+            <label for="dog-name-input" class="sr-only">Navn</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.5" cy="8.5" r="1"/></svg>
+            <input type="text" id="dog-name-input" placeholder="Hundens navn">
+          </div>
 
-    <p id="dog-message"></p>
-  </section>
+          <div class="field">
+            <label for="dog-breed-input" class="sr-only">Rase</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.6-8-10a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 5.4-8 10-8 10Z"/></svg>
+            <input type="text" id="dog-breed-input" placeholder="Hundens rase">
+          </div>
+
+          <div class="field">
+            <label for="dog-age-input" class="sr-only">Alder</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            <input type="number" id="dog-age-input" placeholder="Alder i år" min="0">
+          </div>
+
+        </div>
+
+        <button id="add-dog-btn">Legg til hund</button>
+
+        <p id="dog-message" class="message"></p>
+
+      </div>
+
+
+      <!-- Hundeliste -->
+      <div class="dogs-section">
+        <h2>Registrerte hunder</h2>
+        <ul id="dog-list"></ul>
+      </div>
+
+    </section>
+
+  </main>
 
   <script type="module" src="/src/main.ts"></script>
-</body>
 
+</body>
 </html>

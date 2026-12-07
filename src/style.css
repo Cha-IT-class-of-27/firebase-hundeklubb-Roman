@@ -1,84 +1,477 @@
+/* === TOKENS === */
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --cream: #fdfaf4;
+  --mint: #d9f2ea;
+  --mint-soft: #e6f4f0;
+  --teal: #04876f;
+  --teal-dark: #036a58;
+  --ink: #1f2d2b;
+  --muted: #7f8e8b;
+  --border: #dde5e3;
+  --danger: #b4534a;
+  --danger-soft: #fbeeec;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --radius-card: 28px;
+  --radius-tile: 18px;
+  --radius-pill: 999px;
+  --shadow-card: 0 6px 24px rgba(4, 135, 111, 0.08);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-height: 100vh;
+  background-color: var(--cream);
+  background-image: linear-gradient(180deg, var(--mint) 0, var(--cream) 420px);
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+/* === HEADER === */
+
+.header {
+  padding: 20px 24px;
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+
+.header-content {
+  max-width: 640px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
-p {
+
+.logo {
+  color: var(--teal);
+  font-size: 22px;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: -0.4px;
+}
+
+.logo span {
+  color: #7cc4b3;
+}
+
+.header-text {
   margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* === LAYOUT === */
+
+main {
+  max-width: 640px;
+  margin: 24px auto 64px;
+  padding: 0 20px;
+}
+
+/* === LOGIN === */
+
+.auth-section {
+  display: flex;
+  justify-content: center;
+}
+
+.form-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 44px 32px 32px;
+  background: #ffffff;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.form-card h2 {
+  margin: 0;
+  text-align: center;
+  color: var(--ink);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.form-lead {
+  margin: 8px 0 28px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Visning av innlogging / registrering */
+
+[data-mode="login"] .register-only,
+[data-mode="register"] .login-only {
+  display: none;
+}
+
+.switch-text {
+  margin: 20px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* === INPUTS === */
+
+.fields {
+  display: grid;
+  gap: 14px;
+}
+
+.field {
+  position: relative;
+}
+
+.field svg {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: stroke 0.2s;
+}
+
+.field:focus-within svg {
+  stroke: var(--teal);
+}
+
+input {
+  width: 100%;
+  height: 54px;
+  padding: 0 20px 0 52px;
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input::placeholder {
+  color: #b2bdbb;
+}
+
+input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 4px rgba(4, 135, 111, 0.12);
+}
+
+/* === BUTTONS === */
+
+button {
+  min-height: 54px;
+  padding: 0 24px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--teal);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+button:hover {
+  background: var(--teal-dark);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.form-card > button,
+.dashboard-card > button {
+  width: 100%;
+  margin-top: 22px;
+}
+
+.secondary-button {
+  background: var(--mint);
+  color: var(--teal-dark);
+}
+
+.secondary-button:hover {
+  background: #c6e9de;
+}
+
+.link-button {
+  min-height: auto;
+  padding: 0;
+  background: none;
+  color: var(--teal);
+  font-size: inherit;
+  font-weight: 700;
+}
+
+.link-button:hover {
+  background: none;
+  color: var(--teal-dark);
+  text-decoration: underline;
+}
+
+/* === MESSAGES === */
+
+.message {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.message:empty {
+  display: none;
+}
+
+.message.error {
+  color: var(--danger);
+}
+
+.message.success {
+  color: var(--teal);
+}
+
+/* === DASHBOARD === */
+
+.dashboard {
+  max-width: 640px;
+  margin: auto;
+}
+
+.welcome-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.welcome-section h1 {
+  margin: 0;
+  color: var(--teal);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+#user-email {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.welcome-section button {
+  min-height: 42px;
+  padding: 0 20px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.dashboard-card {
+  padding: 28px;
+  margin-bottom: 36px;
+  background: #ffffff;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.dashboard-card h2,
+.dogs-section h2 {
+  margin: 0 0 18px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.dogs-section h2 {
+  margin-bottom: 16px;
+}
+
+/* === DOG LIST === */
+
+#dog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.dog-card {
+  display: grid;
+  grid-template-columns: 56px 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: var(--shadow-card);
+}
+
+.dog-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--mint-soft);
+  border-radius: var(--radius-tile);
+  color: var(--teal);
+  font-size: 26px;
+}
+
+.dog-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.dog-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dog-name {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dog-breed {
+  color: var(--muted);
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dog-age {
+  padding: 6px 14px;
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dog-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  background: var(--mint-soft);
+  color: var(--teal);
+}
+
+.icon-btn:hover {
+  background: var(--mint);
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-btn.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.icon-btn.danger:hover {
+  background: #f5ddd9;
+}
+
+.empty-state {
+  padding: 32px 20px;
+  border: 2px dashed var(--border);
+  border-radius: 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* === MOBIL === */
+
+@media (max-width: 600px) {
+  main {
+    margin-top: 12px;
+    padding: 0 16px;
+  }
+
+  .form-card {
+    padding: 36px 22px 26px;
+  }
+
+  .welcome-section h1 {
+    font-size: 28px;
+  }
+
+  .dashboard-card {
+    padding: 22px;
+  }
+
+  .dog-card {
+    grid-template-columns: 56px 1fr auto;
+    row-gap: 12px;
+  }
+
+  .dog-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
