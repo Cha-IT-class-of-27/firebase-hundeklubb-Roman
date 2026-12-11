@@ -9,7 +9,9 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
-  onAuthStateChanged
+  onAuthStateChanged,
+  GoogleAuthProvider,
+  signInWithPopup
 } from "firebase/auth";
 
 import {
@@ -52,6 +54,7 @@ const passwordInput = document.querySelector<HTMLInputElement>("#password-input"
 
 const signInBtn = document.querySelector<HTMLButtonElement>("#sign-in-btn");
 const registerBtn = document.querySelector<HTMLButtonElement>("#register-btn");
+const googleSignInBtn = document.querySelector<HTMLButtonElement>("#google-sign-in-btn");
 const logOutBtn = document.querySelector<HTMLButtonElement>("#log-out-btn");
 const showRegisterBtn = document.querySelector<HTMLButtonElement>("#show-register");
 const showLoginBtn = document.querySelector<HTMLButtonElement>("#show-login");
@@ -70,6 +73,8 @@ const addDogBtn = document.querySelector<HTMLButtonElement>("#add-dog-btn");
 const dogList = document.querySelector<HTMLUListElement>("#dog-list");
 const dogMessage = document.querySelector<HTMLParagraphElement>("#dog-message");
 
+
+
 // Ikoner til knappene (enkle SVG-bilder)
 const EDIT_ICON = `<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
 const DELETE_ICON = `<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>`;
@@ -84,6 +89,7 @@ logOutBtn?.addEventListener("click", authLogOut);
 addDogBtn?.addEventListener("click", addDog);
 showRegisterBtn?.addEventListener("click", () => setAuthMode("register"));
 showLoginBtn?.addEventListener("click", () => setAuthMode("login"));
+googleSignInBtn?.addEventListener("click", authSignInWithGoogle);
 
 /* === HOVEDPROGRAM === */
 
@@ -190,6 +196,39 @@ async function authSignInWithEmail() {
     if (error instanceof Error && errorMessage) {
       errorMessage.innerText = error.message;
     }
+  }
+
+}
+
+
+// Logger inn med Google
+async function authSignInWithGoogle() {
+
+  const provider = new GoogleAuthProvider();
+
+  try {
+
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
+
+    const nameParts = user.displayName?.split(" ") || [];
+
+    await setDoc(doc(db, "users", user.uid), {
+      firstName: nameParts[0] || "",
+      lastName: nameParts.slice(1).join(" "),
+      email: user.email
+    }, { merge: true });
+
+    if (errorMessage) {
+      errorMessage.innerText = "";
+    }
+
+  } catch (error) {
+
+    if (error instanceof Error && errorMessage) {
+      errorMessage.innerText = error.message;
+    }
+
   }
 
 }
