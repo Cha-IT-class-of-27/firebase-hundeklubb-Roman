@@ -475,3 +475,44 @@ button:focus-visible {
     transition: none !important;
   }
 }
+
+/* Google login */
+
+.google-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: #a0a7a0;
+  font-size: 12px;
+}
+
+.google-divider::before,
+.google-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e9ede8;
+}
+
+.google-button {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  color: #39443c;
+  border: 1px solid #e5e9e4;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.google-button:hover {
+  background: #f7f9f6;
+}
+
+.google-button svg {
+  width: 19px;
+  height: 19px;
+}
